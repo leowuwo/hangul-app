@@ -50,7 +50,7 @@
       flex-shrink: 0;
       z-index: 19;
     }
-    @media (min-width: 720px) { nav { grid-template-columns: repeat(7, 1fr); } }
+    @media (min-width: 720px) { nav { grid-template-columns: repeat(8, 1fr); } }
     .nav-btn { background: #fff; border: 2px solid #FFD166; border-radius: 12px; padding: 6px 4px; font-size: 0.85rem; cursor: pointer; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nav-btn:active { transform: scale(0.97); }
     .nav-btn.active { background: #FF7A00; color: #fff; border-color: #D96500; }
@@ -310,7 +310,58 @@
     .quiz-opt-btn { background: #FFF9EC; border: 3px solid #FFD166; border-radius: 14px; padding: 14px 8px; font-size: 1.35rem; cursor: pointer; word-break: keep-all; }
     .quiz-opt-btn:active { transform: scale(0.98); }
 
-    /* 7. 나의 공부방 */
+
+    /* 7. 한글 받아쓰기 */
+    .dictation-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .dictation-input-wrap {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .dictation-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.5rem;
+      text-align: center;
+      border: 3px solid #4ECDC4;
+      border-radius: 16px;
+      background: #FFFDF8;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dictation-input:focus {
+      border-color: #FF7A00;
+      background: #fff;
+    }
+    .dictation-input.correct {
+      border-color: #2EC4B6;
+      background: #E8F8F5;
+      color: #0F5132;
+    }
+    .dictation-input.wrong {
+      border-color: #FF5E5B;
+      background: #FFF5F5;
+    }
+
+    /* 8. 나의 공부방 */
     .stats-card { background: #fff; border-radius: 20px; padding: 16px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08); flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; overflow-y: auto; }
     .sticker-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 2rem; background: #FFF5E4; padding: 12px; border-radius: 16px; min-height: 110px; align-content: flex-start; flex: 1; overflow-y: auto; }
 
@@ -319,7 +370,7 @@
     /* 가로 화면(Landscape) 및 낮은 높이 화면 최적화 */
     @media (orientation: landscape) and (max-height: 600px) {
       header { padding: 4px 10px; font-size: 1rem; }
-      nav { grid-template-columns: repeat(7, 1fr); padding: 4px 8px; gap: 4px; }
+      nav { grid-template-columns: repeat(8, 1fr); padding: 4px 8px; gap: 4px; }
       .nav-btn { padding: 4px 2px; font-size: 0.78rem; }
       main { padding: 6px 10px 8px; max-width: 100%; }
       h2 { font-size: 1.02rem; margin-bottom: 4px; }
@@ -375,7 +426,8 @@
     <button type="button" class="nav-btn" onclick="showTab('tab_extra', this)">4. 받침·문장</button>
     <button type="button" class="nav-btn" onclick="showTab('tab4', this)">5. 따라 쓰기</button>
     <button type="button" class="nav-btn" onclick="showTab('tab5', this)">6. 한글 퀴즈</button>
-    <button type="button" class="nav-btn" onclick="showTab('tab6', this)">7. 공부방</button>
+    <button type="button" class="nav-btn" onclick="showTab('tab_dictation', this)">7. 받아쓰기</button>
+    <button type="button" class="nav-btn" onclick="showTab('tab6', this)">8. 공부방</button>
   </nav>
 
   <main>
@@ -593,7 +645,44 @@
       </div>
     </section>
 
-    <!-- 7. 나의 공부방 -->
+    <!-- 7. 한글 받아쓰기 -->
+    <section id="tab_dictation" class="section">
+      <div class="section-fixed-top">
+        <h2>✏️ 소리를 듣고 똑바로 받아써 보아요!</h2>
+        <div class="top-category-bar" style="justify-content:center;">
+          <div class="cat-tabs">
+            <button type="button" class="cat-btn active" onclick="setDictationCategory('all', this)">🌈 전체</button>
+            <button type="button" class="cat-btn" onclick="setDictationCategory('batchim', this)">🔤 받침 단어</button>
+            <button type="button" class="cat-btn" onclick="setDictationCategory('card', this)">🗂️ 낱말 카드</button>
+            <button type="button" class="cat-btn" onclick="setDictationCategory('sentence', this)">💬 짧은 문장</button>
+          </div>
+        </div>
+      </div>
+      <div class="dictation-box">
+        <div class="quiz-sound-panel">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:2.2rem; line-height:1;">🎧</span>
+            <span class="sentence-badge" id="dictationBadge" style="font-size:0.9rem; padding:4px 10px;">받침·문장</span>
+          </div>
+          <div class="quiz-sound-guide">소리 듣기를 누르고 들리는 글자를 아래 칸에 적어 보세요!</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" class="action-btn blue quiz-listen-btn" onclick="playDictationSound()">🔊 소리 듣기</button>
+            <button type="button" class="action-btn" style="padding:10px 16px; border-radius:16px;" onclick="showDictationHint()">💡 첫 글자 힌트</button>
+          </div>
+        </div>
+
+        <div class="dictation-input-wrap">
+          <input type="text" id="dictationInput" class="dictation-input" placeholder="여기에 받아쓰기 글자를 입력하세요" autocomplete="off" onkeydown="if(event.key==='Enter'){ checkDictationAnswer(); }">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" class="action-btn green" style="font-size:1.1rem; padding:10px 24px;" onclick="checkDictationAnswer()">✅ 정답 확인</button>
+            <button type="button" class="action-btn" style="background:#6C757D; box-shadow:0 3px 0 #495057;" onclick="nextDictation(false)">⏭️ 다른 문제</button>
+          </div>
+          <p id="dictationFeedback" style="font-size:1.1rem; margin:4px 0 0; min-height:26px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 나의 공부방 -->
     <section id="tab6" class="section">
       <div class="section-fixed-top">
         <h2>🏆 나의 한글 공부방</h2>
@@ -604,6 +693,7 @@
           <div style="font-size:1.05rem;">
             ✍️ 따라 쓴 단어 수: <strong id="writtenCount">0</strong>개 |
             🎯 맞힌 퀴즈 수: <strong id="quizScore">0</strong>개 |
+            📝 받아쓰기 성공: <strong id="dictationScore">0</strong>개 |
             ✅ 암기 체크: <strong id="memoTotalCount">0</strong>개
           </div>
         </div>
@@ -619,6 +709,11 @@
 
   <script>
     var isHandlingPopState = false;
+    var TAB_ORDER = ['tab1', 'tab2', 'tab3', 'tab_extra', 'tab4', 'tab5', 'tab_dictation', 'tab6'];
+    function getNavIndexByTabId(tabId) {
+      var idx = TAB_ORDER.indexOf(tabId);
+      return idx >= 0 ? idx : 0;
+    }
     var currentSoloSnapshot = null;
     var selectedWordItem = null;
     var selectedExtraItem = null;
@@ -702,8 +797,7 @@
     function applyHangulNavSnapshot(snap) {
       if (!snap) return;
       var targetTab = snap.tabId || 'tab1';
-      var map = { tab1: 0, tab2: 1, tab3: 2, tab_extra: 3, tab4: 4, tab5: 5, tab6: 6 };
-      var idx = (map[targetTab] !== undefined) ? map[targetTab] : 0;
+      var idx = getNavIndexByTabId(targetTab);
       var navBtn = document.querySelectorAll('#mainNav .nav-btn')[idx] || null;
       showTab(targetTab, navBtn, true, true);
 
@@ -758,7 +852,7 @@
       }
     });
 
-    var memoryStore = { stars: 0, written: 0, quiz: 0, stickers: [], memorizedWords: [], memorizedExtras: [] };
+    var memoryStore = { stars: 0, written: 0, quiz: 0, dictation: 0, stickers: [], memorizedWords: [], memorizedExtras: [] };
     var progress = loadProgress();
     var voiceProfile = 'woman';
     var previousTabId = 'tab1';
@@ -876,6 +970,7 @@
               stars: parsed.stars || 0,
               written: parsed.written || 0,
               quiz: parsed.quiz || 0,
+              dictation: parsed.dictation || 0,
               stickers: Array.isArray(parsed.stickers) ? parsed.stickers : [],
               memorizedWords: Array.isArray(parsed.memorizedWords) ? parsed.memorizedWords : [],
               memorizedExtras: Array.isArray(parsed.memorizedExtras) ? parsed.memorizedExtras : []
@@ -2069,7 +2164,7 @@
       if (!text) text = '가나다';
       currentWriteText = text;
       document.getElementById('targetWriteWord').textContent = text;
-      var tab4Btn = document.querySelectorAll('#mainNav .nav-btn')[4];
+      var tab4Btn = document.querySelectorAll('#mainNav .nav-btn')[getNavIndexByTabId('tab4')];
       showTab('tab4', tab4Btn, true, false);
       clearCanvas();
       speak(text);
@@ -2077,8 +2172,7 @@
 
     function goBackFromWrite() {
       var target = previousTabId || 'tab1';
-      var map = { tab1: 0, tab2: 1, tab3: 2, tab_extra: 3, tab4: 4, tab5: 5, tab6: 6 };
-      var idx = (map[target] !== undefined) ? map[target] : 0;
+      var idx = getNavIndexByTabId(target);
       var btn = document.querySelectorAll('#mainNav .nav-btn')[idx];
       showTab(target, btn);
     }
@@ -2161,7 +2255,7 @@
       pickRandomWriteWord(false);
     }
 
-    // ================= 6. 한글 퀴즈 (그림 없이 소리만 듣고 단어 맞히기) =================
+    // ================= 6. 한글 퀴즈 (자동 재생 없이 단어 소리 듣기 버튼 클릭 시 재생) =================
     var currentQuizAnswer = null;
     var quizLocked = false;
 
@@ -2198,7 +2292,7 @@
         })(opts[k]);
       }
 
-      if (autoSpeak) {
+      if (autoSpeak === true) {
         playQuizHint();
       }
     }
@@ -2225,7 +2319,7 @@
         updateStatsUI();
         playChime(true);
         speak('딩동댕! 정답은 ' + currentQuizAnswer.word + '이에요!');
-        setTimeout(function() { nextQuiz(true); }, 1500);
+        setTimeout(function() { nextQuiz(false); }, 1600);
       } else {
         btnEl.style.background = '#FFE3E3';
         btnEl.style.borderColor = '#FF5E5B';
@@ -2236,11 +2330,129 @@
       }
     }
 
-    // ================= 7. 나의 공부방 & 탭 전환 =================
+    // ================= 7. 한글 받아쓰기 (4번 받침·문장 내용 출제) =================
+    var currentDictationItem = null;
+    var currentDictationCat = 'all';
+    var dictationLocked = false;
+
+    function setDictationCategory(cat, btn) {
+      currentDictationCat = cat;
+      var btns = document.querySelectorAll('#tab_dictation .cat-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      if (btn) btn.classList.add('active');
+      nextDictation(false);
+    }
+
+    function normalizeDictationText(str) {
+      return String(str || '')
+        .replace(/[.?!,。？！]/g, '')
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    function nextDictation(autoSpeak) {
+      dictationLocked = false;
+      var pool = [];
+      for (var i = 0; i < extraItems.length; i++) {
+        if (currentDictationCat === 'all' || extraItems[i].type === currentDictationCat) {
+          pool.push(extraItems[i]);
+        }
+      }
+      if (pool.length === 0) return;
+
+      var chosen = pool[Math.floor(Math.random() * pool.length)];
+      currentDictationItem = chosen;
+
+      var badgeEl = document.getElementById('dictationBadge');
+      if (badgeEl) badgeEl.textContent = chosen.badge;
+
+      var inputEl = document.getElementById('dictationInput');
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.classList.remove('correct', 'wrong');
+        inputEl.disabled = false;
+      }
+
+      var fbEl = document.getElementById('dictationFeedback');
+      if (fbEl) fbEl.textContent = '';
+
+      if (autoSpeak === true) {
+        playDictationSound();
+      }
+    }
+
+    function playDictationSound() {
+      if (currentDictationItem) {
+        speak(currentDictationItem.text);
+      }
+    }
+
+    function showDictationHint() {
+      if (!currentDictationItem) return;
+      var txt = currentDictationItem.text;
+      var firstChar = txt.charAt(0);
+      var fbEl = document.getElementById('dictationFeedback');
+      if (fbEl) {
+        fbEl.style.color = '#D96500';
+        fbEl.textContent = '💡 힌트: 첫 글자는 "' + firstChar + '" 이고, 총 ' + txt.replace(/\s+/g, '').length + '글자예요!';
+      }
+    }
+
+    function checkDictationAnswer() {
+      if (dictationLocked || !currentDictationItem) return;
+      var inputEl = document.getElementById('dictationInput');
+      var fbEl = document.getElementById('dictationFeedback');
+      if (!inputEl || !fbEl) return;
+
+      var rawUser = inputEl.value.trim();
+      if (!rawUser) {
+        fbEl.style.color = '#D96500';
+        fbEl.textContent = '먼저 🔊 소리 듣기를 누르고 글자를 입력해 주세요!';
+        return;
+      }
+
+      var userClean = normalizeDictationText(rawUser);
+      var targetClean = normalizeDictationText(currentDictationItem.text);
+
+      if (userClean === targetClean) {
+        dictationLocked = true;
+        inputEl.classList.remove('wrong');
+        inputEl.classList.add('correct');
+        inputEl.disabled = true;
+        fbEl.style.color = '#1F8E83';
+        fbEl.textContent = '🎉 완벽해요! 정답: "' + currentDictationItem.text + '" (+별 1개)';
+
+        progress.stars = (progress.stars || 0) + 1;
+        progress.dictation = (progress.dictation || 0) + 1;
+        if (!progress.stickers) progress.stickers = [];
+        progress.stickers.push(stickerRewards[(progress.dictation + 7) % stickerRewards.length]);
+        saveProgress();
+        updateStatsUI();
+        playChime(true);
+        speak('참 잘했어요! 틀린 글자 없이 완벽하게 받아썼어요!');
+
+        setTimeout(function() {
+          nextDictation(false);
+          var nextInp = document.getElementById('dictationInput');
+          if (nextInp) nextInp.focus();
+        }, 1700);
+      } else {
+        inputEl.classList.remove('correct');
+        inputEl.classList.add('wrong');
+        fbEl.style.color = '#E03131';
+        fbEl.textContent = '앗, 조금 다른 글자가 있어요! 소리를 다시 듣고 고쳐 써 보세요.';
+        playChime(false);
+        speak('조금 다른 글자가 있어요. 다시 한 번 듣고 고쳐 써 볼까요?');
+      }
+    }
+
+    // ================= 8. 나의 공부방 & 탭 전환 =================
     function updateStatsUI() {
       document.getElementById('starCount').textContent = progress.stars || 0;
       document.getElementById('writtenCount').textContent = progress.written || 0;
       document.getElementById('quizScore').textContent = progress.quiz || 0;
+      var dictEl = document.getElementById('dictationScore');
+      if (dictEl) dictEl.textContent = progress.dictation || 0;
       var memoTotal = (Array.isArray(progress.memorizedWords) ? progress.memorizedWords.length : 0) +
                       (Array.isArray(progress.memorizedExtras) ? progress.memorizedExtras.length : 0);
       var memoEl = document.getElementById('memoTotalCount');
@@ -2250,13 +2462,13 @@
         var list = progress.stickers || [];
         board.innerHTML = list.length > 0
           ? list.join(' ')
-          : '<span style="font-size:1rem; color:#888;">따라 쓰기와 한글 퀴즈를 완료하면 칭찬 스티커가 모여요!</span>';
+          : '<span style="font-size:1rem; color:#888;">따라 쓰기, 한글 퀴즈, 받아쓰기를 완료하면 칭찬 스티커가 모여요!</span>';
       }
     }
 
     function resetProgress() {
       if (!confirm('지금까지 모은 별, 스티커, 암기 체크 기록을 초기화할까요?')) return;
-      progress = { stars: 0, written: 0, quiz: 0, stickers: [], memorizedWords: [], memorizedExtras: [] };
+      progress = { stars: 0, written: 0, quiz: 0, dictation: 0, stickers: [], memorizedWords: [], memorizedExtras: [] };
       saveProgress();
       updateStatsUI();
       renderWords();
@@ -2277,19 +2489,20 @@
       if (target) target.classList.add('active');
 
       var navBtns = document.querySelectorAll('#mainNav .nav-btn');
-      var map = { tab1: 0, tab2: 1, tab3: 2, tab_extra: 3, tab4: 4, tab5: 5, tab6: 6 };
+      var idx = getNavIndexByTabId(tabId);
       for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
       if (btn) {
         btn.classList.add('active');
-      } else if (map[tabId] !== undefined && navBtns[map[tabId]]) {
-        navBtns[map[tabId]].classList.add('active');
+      } else if (navBtns[idx]) {
+        navBtns[idx].classList.add('active');
       }
 
       if (tabId === 'tab4') {
         drawGuideText(currentWriteText);
       } else if (tabId === 'tab5') {
-        if (!currentQuizAnswer) nextQuiz(true);
-        else playQuizHint();
+        if (!currentQuizAnswer) nextQuiz(false);
+      } else if (tabId === 'tab_dictation') {
+        if (!currentDictationItem) nextDictation(false);
       }
       if (!skipHistoryPush) pushHangulHistoryState();
     }
@@ -2302,6 +2515,7 @@
       safeRun(renderExtraItems, 'renderExtraItems');
       safeRun(function() { pickRandomWriteWord(false); }, 'pickRandomWriteWord');
       safeRun(function() { nextQuiz(false); }, 'nextQuiz');
+      safeRun(function() { nextDictation(false); }, 'nextDictation');
       safeRun(updateStatsUI, 'updateStatsUI');
       safeRun(refreshVoices, 'refreshVoices');
       try {
